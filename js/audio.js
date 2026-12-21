@@ -5,6 +5,7 @@
 
 const BookAudio = (() => {
   let audioCtx = null;
+  let currentAudio = null;
   let speechEnabled = true;
   let slowMode = false;
 
@@ -19,10 +20,24 @@ const BookAudio = (() => {
     return audioCtx;
   }
 
-  function speak(text, lang = 'en-US') {
-    if (!speechEnabled || !('speechSynthesis' in window)) return;
+  function stopCurrentSpeech() {
+    if (currentAudio) {
+      try {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+      } catch (e) {}
+      currentAudio = null;
+    }
+    if ('speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch (e) {}
+    }
+  }
+
+  function speakFallback(text, lang = 'en-US') {
+    if (!('speechSynthesis' in window)) return;
     try {
-      window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = lang;
       utter.rate = slowMode ? 0.68 : 0.86;
@@ -39,6 +54,30 @@ const BookAudio = (() => {
     } catch (e) {
       // Gracefully ignore if browser blocks speech
     }
+  }
+
+  function speak(text, lang = 'en-US') {
+    if (!speechEnabled || !text) return;
+    stopCurrentSpeech();
+
+    const manifest = window.AUDIO_MANIFEST;
+    const clipPath = manifest && manifest[text];
+    if (clipPath) {
+      try {
+        const audio = new Audio(clipPath);
+        audio.playbackRate = slowMode ? 0.78 : 1.0;
+        currentAudio = audio;
+        audio.play().catch(() => {
+          if (currentAudio === audio) currentAudio = null;
+          speakFallback(text, lang);
+        });
+        return;
+      } catch (e) {
+        // Fall through to Web Speech API
+      }
+    }
+
+    speakFallback(text, lang);
   }
 
   function playTone(freq, duration = 0.14, type = 'sine', volume = 0.15, delay = 0) {
@@ -81,8 +120,8 @@ const BookAudio = (() => {
 
   function toggleSound() {
     speechEnabled = !speechEnabled;
-    if (!speechEnabled && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
+    if (!speechEnabled) {
+      stopCurrentSpeech();
     }
     return speechEnabled;
   }
