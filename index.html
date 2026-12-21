@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Fun English Adventure — Buku Interaktif Bahasa Inggris Kelas 1 SD (Kurikulum Merdeka)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="top-bar no-print">
+    <button class="brand-btn" id="nav-brand" title="Kembali ke Sampul">
+      <span class="brand-icon">📘</span>
+      <span class="brand-text">My Fun English <small>SD Kelas 1</small></span>
+    </button>
+    <div class="top-actions">
+      <button class="top-pill" id="btn-nav-map">🗺️ 10 Bab</button>
+      <button class="top-pill star-pill" id="btn-nav-stickers">⭐ <span id="star-count">0</span></button>
+      <button class="top-pill" id="btn-toggle-slow" title="Ubah kecepatan suara pengucapan">🐇 Normal</button>
+      <button class="top-pill" id="btn-toggle-sound" title="Nyalakan/Matikan suara">🔊 Suara: ON</button>
+    </div>
+  </header>
+
+  <main id="book-root" class="book-container"></main>
+
+  <div id="print-all-container" class="print-all-container"></div>
+  <div id="fun-toast" class="fun-toast no-print"></div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/svg-art.js"></script>
+  <script src="js/chapters-data.js"></script>
+  <script src="js/games.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
